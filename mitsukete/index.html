@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- GA: 測定ID取得後にここへ noga除外＋gtag スニペットを挿入する -->
+<title>みつけて ポン ｜ とびら工作室</title>
+<meta name="description" content="いわれた いろや かたちを みつけて ポン。3〜5さいの ための、いろと かたちの にゅうもん。">
+<meta name="theme-color" content="#cdeafb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff6e2; --sky:#cdeafb; --card:#fff; --ink:#4a3b28; --ink-soft:#93836c;
+    --coral:#ff6b6b; --coral-d:#e84f4f; --yellow:#ffd93d; --yellow-d:#f5a623;
+    --blue:#4dabf7; --green:#51c96f; --grape:#b07be0;
+    --maru:"Zen Maru Gothic", system-ui, sans-serif;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0; font-family:var(--maru); color:var(--ink);
+    background:linear-gradient(180deg, var(--sky) 0%, #ffeede 40%, var(--cream) 100%);
+    background-attachment:fixed; overflow:hidden;
+    -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  /* ふわふわ雲（シリーズ共通の世界観） */
+  .sky-deco{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .cloud{ position:absolute; background:#fff; border-radius:50%; opacity:.7;
+    box-shadow:40px 8px 0 -4px #fff, 78px 0 0 -8px #fff, -34px 6px 0 -6px #fff; }
+  .c1{ width:60px; height:60px; top:7%;  left:-15%; animation:drift 50s linear infinite; }
+  .c2{ width:44px; height:44px; top:20%; left:-15%; animation:drift 70s linear infinite; animation-delay:-25s; opacity:.55; }
+  @keyframes drift{ to{ transform:translateX(135vw); } }
+
+  .app{ position:relative; z-index:1; height:100dvh; display:flex; flex-direction:column;
+    max-width:680px; margin:0 auto; padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom); }
+
+  /* ============ じょうぶ バー ============ */
+  .topbar{ display:flex; align-items:center; gap:10px; padding:12px 4px 6px; }
+  .home{ font-family:var(--maru); font-weight:900; font-size:14px; color:var(--ink);
+    background:#fff; border:none; border-radius:100px; padding:8px 15px; cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,.08); }
+  .home:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.08); }
+  .progress{ flex:1; height:16px; background:#fff; border-radius:100px; overflow:hidden;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.08); }
+  .progress > i{ display:block; height:100%; width:0%; border-radius:100px;
+    background:linear-gradient(90deg,var(--yellow),var(--yellow-d)); transition:width .5s cubic-bezier(.34,1.56,.5,1); }
+  .stars{ font-family:var(--maru); font-weight:900; font-size:15px; color:var(--yellow-d);
+    background:#fff; border-radius:100px; padding:6px 13px; box-shadow:0 4px 0 rgba(0,0,0,.06); white-space:nowrap; }
+
+  /* ============ といかけ ============ */
+  .ask{ text-align:center; padding:18px 0 2px; }
+  .ask h1{ font-family:var(--maru); font-weight:900; margin:0; line-height:1.3;
+    font-size:clamp(24px,7vw,36px); color:var(--ink); text-shadow:2px 2px 0 #fff; }
+  .ask h1 .cw{ font-size:1.12em; text-shadow:0 2px 0 rgba(0,0,0,.22); }
+  .ask .hint{ font-weight:700; font-size:13px; color:var(--ink-soft); margin:8px 0 0; }
+
+  /* ============ あそびば（こうほ） ============ */
+  .stage{ flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; }
+  .choices{ display:flex; justify-content:center; align-items:center; gap:clamp(12px,4vw,26px);
+    flex-wrap:wrap; padding:10px 0; }
+  .choice{ background:#fff; border:none; border-radius:24px; cursor:pointer;
+    padding:clamp(16px,4vw,26px); display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 0 #e6d8bd, 0 14px 20px -10px rgba(0,0,0,.35);
+    transition:transform .12s; animation:plop .4s cubic-bezier(.34,1.7,.5,1) both; }
+  @keyframes plop{ from{ opacity:0; transform:scale(0) rotate(-16deg);} to{ opacity:1; transform:scale(1);} }
+  .choice:active{ transform:translateY(4px); box-shadow:0 4px 0 #e6d8bd; }
+  .choice.wrong{ animation:shake .45s; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-9px);} 60%{transform:translateX(9px);} }
+
+  /* かたち（CSSで えがく。いろは インラインで してい）*/
+  .shape{ width:clamp(66px,20vw,108px); height:clamp(66px,20vw,108px);
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.18)); }
+  .shape.circle{ border-radius:50%; }
+  .shape.square{ border-radius:16px; }
+  .shape.triangle{ clip-path:polygon(50% 3%, 97% 95%, 3% 95%); }
+  .shape.star{ clip-path:polygon(50% 2%,62% 36%,98% 36%,69% 58%,80% 92%,50% 71%,20% 92%,31% 58%,2% 36%,38% 36%); }
+  .shape.heart{ clip-path:polygon(50% 88%, 14% 52%, 8% 32%, 18% 16%, 35% 14%, 50% 28%, 65% 14%, 82% 16%, 92% 32%, 86% 52%); }
+
+  /* ============ フィードバック ============ */
+  .flash{ position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; pointer-events:none; }
+  .flash.show{ display:flex; }
+  .flash .word{ font-family:var(--maru); font-weight:900; font-size:clamp(44px,15vw,90px);
+    color:var(--green); text-shadow:3px 3px 0 #fff, 6px 6px 0 rgba(0,0,0,.08);
+    animation:popf .6s cubic-bezier(.34,1.7,.5,1); }
+  @keyframes popf{ 0%{transform:scale(0) rotate(-12deg);} 60%{transform:scale(1.15) rotate(4deg);} 100%{transform:scale(1) rotate(0);} }
+
+  /* ============ かいし／ごほうび 画面 ============ */
+  .screen{ position:fixed; inset:0; z-index:30; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:30px;
+    background:linear-gradient(180deg, var(--sky) 0%, #ffeede 45%, var(--cream) 100%); }
+  .screen.hide{ display:none; }
+  .screen .big{ font-family:var(--maru); font-weight:900; font-size:clamp(34px,9vw,56px); margin:0;
+    color:var(--coral); text-shadow:2px 2px 0 #fff; }
+  .screen .sub{ font-weight:700; color:var(--ink-soft); font-size:15px; margin:14px 0 0; max-width:24em; }
+  .bigmark{ font-size:clamp(80px,26vw,140px); line-height:1; animation:bob 2.6s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-12px) rotate(4deg);} }
+  .start-btn{ margin-top:26px; font-family:var(--maru); font-weight:900; font-size:24px; color:#fff;
+    background:var(--coral); border:none; border-radius:100px; padding:18px 46px; cursor:pointer;
+    box-shadow:0 8px 0 var(--coral-d), 0 16px 24px -10px rgba(0,0,0,.4); }
+  .start-btn:active{ transform:translateY(4px); box-shadow:0 4px 0 var(--coral-d); }
+  .stickers{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:340px; margin:22px auto 0; }
+  .stickers span{ font-size:34px; animation:pop .5s cubic-bezier(.34,1.7,.5,1) both; }
+  @keyframes pop{ 0%{transform:scale(0) rotate(-12deg);} 60%{transform:scale(1.2) rotate(6deg);} 100%{transform:scale(1) rotate(0);} }
+  .toggle-row{ margin-top:20px; display:flex; gap:8px; }
+  .toggle-row button{ font-family:var(--maru); font-weight:700; font-size:13px; color:var(--ink);
+    background:#fff; border:none; border-radius:100px; padding:9px 16px; cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,.06); }
+  .toggle-row button[aria-pressed="false"]{ opacity:.5; }
+
+  /* ============ レベルえらび ============ */
+  .levels{ display:flex; gap:clamp(10px,3vw,16px); flex-wrap:wrap; justify-content:center; margin-top:24px; }
+  .level-btn{ position:relative; font-family:var(--maru); font-weight:900; color:#fff;
+    width:clamp(96px,27vw,124px); border:none; border-radius:24px; cursor:pointer; padding:14px 8px 12px;
+    display:flex; flex-direction:column; align-items:center; gap:2px; transition:transform .12s; }
+  .level-btn:active{ transform:translateY(4px); }
+  .level-btn .lv-emoji{ font-size:clamp(34px,10vw,46px); line-height:1; }
+  .level-btn .lv-name{ font-size:15px; }
+  .level-btn .lv-range{ font-size:12px; font-weight:700; opacity:.92; }
+  .level-btn .lv-clear{ position:absolute; top:-12px; right:-8px; font-size:26px;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .reward-btns{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:24px; }
+  .reward-btns .start-btn{ margin-top:0; font-size:20px; padding:15px 30px; }
+  .reward-btns .alt-btn{ background:#fff; color:var(--coral); box-shadow:0 6px 0 rgba(0,0,0,.1); }
+  .reward-btns .alt-btn:active{ box-shadow:0 3px 0 rgba(0,0,0,.1); }
+
+  /* こんふぇってぃ */
+  .confetti{ position:fixed; top:-10px; width:12px; height:16px; z-index:25; pointer-events:none; border-radius:2px; }
+  @keyframes fall{ to{ transform:translateY(108vh) rotate(540deg); opacity:.2; } }
+
+  @media (prefers-reduced-motion: reduce){
+    .choice,.cloud,.bigmark,.flash .word{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sky-deco"><div class="cloud c1"></div><div class="cloud c2"></div></div>
+
+<!-- ================= かいし がめん ================= -->
+<div class="screen" id="startScreen">
+  <div class="bigmark">🔴</div>
+  <h1 class="big">みつけて ポン</h1>
+  <p class="sub">いわれた いろや かたちを みつけて ポン！レベルを えらんでね。</p>
+  <div class="levels" id="levelButtons"></div>
+  <div class="toggle-row">
+    <button id="soundToggle" aria-pressed="true">🔊 おと あり</button>
+  </div>
+</div>
+
+<!-- ================= ごほうび がめん ================= -->
+<div class="screen hide" id="rewardScreen">
+  <div class="bigmark" id="rewardMark">🏆</div>
+  <h1 class="big">やったね！</h1>
+  <p class="sub" id="rewardSub">クリア！シールを ゲット！</p>
+  <div class="stickers" id="stickers"></div>
+  <div class="reward-btns" id="rewardBtns"></div>
+</div>
+
+<!-- ================= ゲーム ほんたい ================= -->
+<div class="app" id="game" style="display:none">
+  <div class="topbar">
+    <button class="home" id="homeBtn">🏠</button>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="stars" id="score">⭐ 0</div>
+  </div>
+
+  <div class="ask">
+    <h1 id="question">どれかな？</h1>
+    <p class="hint">タップ して ポン！</p>
+  </div>
+
+  <div class="stage">
+    <div class="choices" id="choices"></div>
+  </div>
+</div>
+
+<div class="flash" id="flash"><div class="word" id="flashWord">せいかい！</div></div>
+
+<script>
+/* ============================================================
+   みつけて ポン  —  3〜5さい / いろと かたちの にゅうもん
+   いわれた いろ・かたちを えらぶ。レベルで「いろ」→「いろ や かたち」→「いろ＋かたち」。
+   ============================================================ */
+
+/* いろ（なまえ・ぬりいろ・けいようし）*/
+const COLORS = [
+  { name:"あか",     css:"#ff5a5a", adj:"あかい" },
+  { name:"あお",     css:"#4dabf7", adj:"あおい" },
+  { name:"きいろ",   css:"#ffd23d", adj:"きいろい" },
+  { name:"みどり",   css:"#51c96f", adj:"みどりの" },
+  { name:"むらさき", css:"#b07be0", adj:"むらさきの" },
+  { name:"オレンジ", css:"#ff9f43", adj:"オレンジの" }
+];
+/* かたち（なまえ・CSSクラス）*/
+const SHAPES = [
+  { name:"まる",   cls:"circle" },
+  { name:"さんかく", cls:"triangle" },
+  { name:"しかく", cls:"square" },
+  { name:"ほし",   cls:"star" },
+  { name:"ハート", cls:"heart" }
+];
+
+const STICKERS = ["🌟","🌈","🍓","🦄","🎈","🌸","🐞","🍭","⭐","🎀","🐠","🍀"];
+const TOTAL_Q  = 8;
+
+/* レベル: mode で だす もんだいの しゅるいが かわる */
+const LEVELS = [
+  { id:1, name:"やさしい",   mode:"color",       choices:2, sub:"いろ",       emoji:"🔵", bg:"var(--green)", shadow:"#38a754" },
+  { id:2, name:"ふつう",     mode:"colorOrShape",choices:3, sub:"いろや かたち", emoji:"⭐", bg:"var(--blue)",  shadow:"#2f8fd6" },
+  { id:3, name:"むずかしい", mode:"colorShape",  choices:3, sub:"いろ＋かたち",  emoji:"🔺", bg:"var(--coral)", shadow:"var(--coral-d)" }
+];
+
+const state = {
+  level: LEVELS[0],
+  q: 0,
+  correct: 0,
+  locked: false,
+  sound: true,
+  earned: []
+};
+
+const $ = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const shuffle = arr => arr.slice().sort(()=> Math.random()-0.5);
+
+/* クリアした レベルを 端末に おぼえておく（⭐ ひょうじ よう）*/
+function getCleared(){ try{ return JSON.parse(localStorage.getItem("mp-cleared")||"[]"); }catch(e){ return []; } }
+function markCleared(id){ const c=getCleared(); if(!c.includes(id)){ c.push(id); try{ localStorage.setItem("mp-cleared", JSON.stringify(c)); }catch(e){} } }
+
+/* ---------- おと（WebAudio）---------- */
+let actx = null;
+function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function beep(freqs, dur=0.12, type="sine", gain=0.18){
+  if(!state.sound) return;
+  const a = audio(); if(!a) return;
+  let t = a.currentTime;
+  freqs.forEach((f,i)=>{
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = f;
+    o.connect(g); g.connect(a.destination);
+    const st = t + i*dur;
+    g.gain.setValueAtTime(0, st);
+    g.gain.linearRampToValueAtTime(gain, st+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, st+dur);
+    o.start(st); o.stop(st+dur);
+  });
+}
+const sndCorrect = ()=> beep([523,659,784,1047], 0.13, "triangle", 0.2);
+const sndPop     = ()=> beep([880,1175], 0.12, "triangle", 0.18);
+/* まちがい: ブッ・ブー の ブザー（ひくい のこぎり波で 2はつ）*/
+function sndWrong(){
+  if(!state.sound) return;
+  const a = audio(); if(!a) return;
+  const t = a.currentTime;
+  [[0, 196, 0.12],[0.17, 156, 0.36]].forEach(([off,freq,dur])=>{
+    const o=a.createOscillator(), g=a.createGain();
+    o.type="sawtooth"; o.frequency.value=freq;
+    const st=t+off;
+    o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(0, st);
+    g.gain.linearRampToValueAtTime(0.15, st+0.02);
+    g.gain.setValueAtTime(0.15, st+dur-0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, st+dur);
+    o.start(st); o.stop(st+dur+0.02);
+  });
+}
+
+/* よみあげ */
+function say(text){
+  if(!state.sound || !("speechSynthesis" in window)) return;
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 0.95; u.pitch = 1.25;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- かたちの DOM ---------- */
+function shapeHTML(color, shape){
+  return '<span class="shape '+shape.cls+'" style="background:'+color.css+'"></span>';
+}
+
+/* ---------- もんだいを ひとつ つくる ---------- */
+function makeQuestion(){
+  const lv = state.level;
+  let mode = lv.mode;
+  if(mode === "colorOrShape") mode = Math.random() < 0.5 ? "color" : "shape";
+
+  const dore = lv.choices <= 2 ? "どっち" : "どれ";   // 2たく=どっち / 3たく いじょう=どれ
+  let answer, opts, promptHTML, sayText;
+
+  if(mode === "color"){
+    // いろだけ。かたちは そろえて、いろだけ ちがえる
+    const c = pick(COLORS);
+    const s = pick(SHAPES);
+    const others = shuffle(COLORS.filter(x=> x.name !== c.name)).slice(0, lv.choices-1);
+    answer = { color:c, shape:s };
+    opts = shuffle([answer, ...others.map(oc=> ({ color:oc, shape:s }))]);
+    promptHTML = '<span class="cw" style="color:'+c.css+'">'+c.name+'</span>は '+dore+'？';
+    sayText = c.name + "は " + dore + "？";
+  }
+  else if(mode === "shape"){
+    // かたちだけ。いろは そろえて、かたちだけ ちがえる
+    const s = pick(SHAPES);
+    const c = pick(COLORS);
+    const others = shuffle(SHAPES.filter(x=> x.name !== s.name)).slice(0, lv.choices-1);
+    answer = { color:c, shape:s };
+    opts = shuffle([answer, ...others.map(os=> ({ color:c, shape:os }))]);
+    promptHTML = s.name + 'は '+dore+'？';
+    sayText = s.name + "は " + dore + "？";
+  }
+  else {
+    // いろ＋かたち。「いろちがい・かたちおなじ」と「いろおなじ・かたちちがい」を まぜる
+    const c = pick(COLORS), s = pick(SHAPES);
+    const c2 = pick(COLORS.filter(x=> x.name !== c.name));
+    const s2 = pick(SHAPES.filter(x=> x.name !== s.name));
+    answer = { color:c, shape:s };
+    const d1 = { color:c,  shape:s2 };   // いろ おなじ・かたち ちがい
+    const d2 = { color:c2, shape:s  };   // いろ ちがい・かたち おなじ
+    opts = shuffle([answer, d1, d2]);
+    promptHTML = '<span class="cw" style="color:'+c.css+'">'+c.adj+'</span> '+s.name+'は '+dore+'？';
+    sayText = c.adj + s.name + "は " + dore + "？";
+  }
+
+  return { answer, opts, promptHTML, sayText };
+}
+
+/* ---------- もんだいを だす ---------- */
+function nextQuestion(){
+  if(state.q >= TOTAL_Q){ showReward(); return; }
+  state.locked = false;
+  const Q = makeQuestion();
+  state.answer = Q.answer;
+
+  $("question").innerHTML = Q.promptHTML;
+
+  const box = $("choices");
+  box.innerHTML = "";
+  Q.opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.style.animationDelay = (i*0.07)+"s";
+    b.innerHTML = shapeHTML(o.color, o.shape);
+    b.addEventListener("click", ()=> answerTap(o, b));
+    box.appendChild(b);
+  });
+
+  updateHUD();
+  setTimeout(sndPop, 120);
+  setTimeout(()=> say(Q.sayText), 350);
+}
+
+/* ---------- こたえあわせ ---------- */
+function answerTap(o, btn){
+  if(state.locked) return;
+  if(o.color.name === state.answer.color.name && o.shape.name === state.answer.shape.name){
+    state.locked = true;
+    state.correct++;
+    state.q++;
+    sndCorrect();
+    flash(pickWord());
+    confetti();
+    say(pickWord());
+    updateHUD();
+    setTimeout(nextQuestion, 1200);
+  }else{
+    sndWrong();
+    btn.classList.add("wrong");
+    setTimeout(()=> btn.classList.remove("wrong"), 450);
+    say("もういちど みてみよう");
+  }
+}
+
+function pickWord(){
+  const words = ["せいかい！","ピンポーン！","やったー！","すごい！","ばっちり！"];
+  return words[Math.floor(Math.random()*words.length)];
+}
+
+/* ---------- ひょうじ こうしん ---------- */
+function updateHUD(){
+  $("score").textContent = "⭐ " + state.correct;
+  $("bar").style.width = (state.q / TOTAL_Q * 100) + "%";
+}
+
+function flash(word){
+  $("flashWord").textContent = word;
+  const f = $("flash"); f.classList.add("show");
+  setTimeout(()=> f.classList.remove("show"), 1100);
+}
+
+function confetti(count=26){
+  const colors = ["#ff6b6b","#ffd93d","#4dabf7","#51c96f","#b07be0"];
+  for(let i=0;i<count;i++){
+    const p = document.createElement("div");
+    p.className = "confetti";
+    p.style.left = Math.random()*100 + "vw";
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animation = `fall ${0.9+Math.random()*0.8}s linear forwards`;
+    p.style.animationDelay = (Math.random()*0.2)+"s";
+    document.body.appendChild(p);
+    setTimeout(()=> p.remove(), 2000);
+  }
+}
+
+/* ---------- ごほうび ---------- */
+function showReward(){
+  markCleared(state.level.id);
+  const sticker = STICKERS[Math.floor(Math.random()*STICKERS.length)];
+  state.earned.push(sticker);
+  $("rewardMark").textContent = sticker;
+  $("rewardSub").textContent = "「" + state.level.name + "」を " + TOTAL_Q + "もん クリア！「" + sticker + "」シールを ゲット！";
+  const box = $("stickers");
+  box.innerHTML = "";
+  state.earned.forEach((s,i)=>{
+    const sp = document.createElement("span");
+    sp.textContent = s; sp.style.animationDelay = (i*0.06)+"s";
+    box.appendChild(sp);
+  });
+
+  const btns = $("rewardBtns");
+  btns.innerHTML = "";
+  const next = LEVELS.find(l => l.id === state.level.id + 1);
+  if(next){
+    const nb = document.createElement("button");
+    nb.className = "start-btn";
+    nb.textContent = "つぎの レベル ▶";
+    nb.addEventListener("click", ()=> startGame(next));
+    btns.appendChild(nb);
+  }
+  const ab = document.createElement("button");
+  ab.className = "start-btn alt-btn";
+  ab.textContent = "もういちど";
+  ab.addEventListener("click", ()=> startGame(state.level));
+  btns.appendChild(ab);
+  const cb = document.createElement("button");
+  cb.className = "start-btn alt-btn";
+  cb.textContent = "レベルを えらぶ";
+  cb.addEventListener("click", goHome);
+  btns.appendChild(cb);
+
+  $("game").style.display = "none";
+  $("rewardScreen").classList.remove("hide");
+  sndCorrect();
+  confetti();
+  say(next ? "クリア。つぎも やってみよう" : "ぜんぶ クリア。やったね");
+}
+
+/* ---------- スタート／レベルえらび ---------- */
+function startGame(level){
+  state.level = level || state.level;
+  audio();
+  state.q = 0; state.correct = 0; state.locked = false;
+  $("startScreen").classList.add("hide");
+  $("rewardScreen").classList.add("hide");
+  $("game").style.display = "flex";
+  nextQuestion();
+}
+
+function renderLevelSelect(){
+  const cleared = getCleared();
+  const wrap = $("levelButtons");
+  wrap.innerHTML = "";
+  LEVELS.forEach(lv=>{
+    const b = document.createElement("button");
+    b.className = "level-btn";
+    b.style.background = lv.bg;
+    b.style.boxShadow = "0 8px 0 " + lv.shadow + ", 0 16px 22px -12px rgba(0,0,0,.4)";
+    b.innerHTML =
+      (cleared.includes(lv.id) ? '<span class="lv-clear">⭐</span>' : '') +
+      '<span class="lv-emoji">' + lv.emoji + '</span>' +
+      '<span class="lv-name">' + lv.name + '</span>' +
+      '<span class="lv-range">' + lv.sub + '</span>';
+    b.addEventListener("click", ()=> startGame(lv));
+    wrap.appendChild(b);
+  });
+}
+
+function goHome(){
+  $("game").style.display = "none";
+  $("rewardScreen").classList.add("hide");
+  $("startScreen").classList.remove("hide");
+  renderLevelSelect();
+}
+
+/* ---------- イベント ---------- */
+$("homeBtn").addEventListener("click", goHome);
+$("soundToggle").addEventListener("click", e=>{
+  state.sound = !state.sound;
+  e.currentTarget.setAttribute("aria-pressed", state.sound);
+  e.currentTarget.textContent = state.sound ? "🔊 おと あり" : "🔇 おと なし";
+  if(state.sound){ audio(); sndPop(); }
+});
+renderLevelSelect();
+</script>
+</body>
+</html>

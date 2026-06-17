@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<!-- 自分のアクセスを計測から除外: ?noga=1 でこの端末をオプトアウト / ?noga=0 で解除 -->
+<script>
+(function(){
+  var GA_ID = 'G-XXXXXXXXXX'; /* TODO: ポータル用データストリームの測定IDに差し替え */
+  try {
+    var p = new URLSearchParams(location.search).get('noga');
+    if (p === '1') localStorage.setItem('ga-optout', '1');
+    else if (p === '0') localStorage.removeItem('ga-optout');
+    if (localStorage.getItem('ga-optout') === '1') window['ga-disable-' + GA_ID] = true;
+  } catch(e){}
+})();
+</script>
+<!-- Google tag (gtag.js) — TODO: 測定ID作成後に有効化
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+-->
+
+<title>とびら工作室 ｜ 無料・インストール不要の知育あそび（3〜5さい）</title>
+<meta name="description" content="ダウンロードも会員登録もいらない、3〜5さい向けの無料知育あそび。ひらがな・かず・しりとり・きおく・いろとかたち。広告なし・課金なしで、ブラウザを ひらくだけ。">
+<meta name="theme-color" content="#cdeafb">
+<link rel="canonical" href="https://oqllol.github.io/tobira-kosaku/">
+
+<!-- OGP（SNSシェア用） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="とびら工作室 ｜ 無料・インストール不要の知育あそび">
+<meta property="og:description" content="ダウンロードも会員登録もいらない、3〜5さい向けの無料知育あそび。広告なし・課金なしで、ブラウザを ひらくだけ。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --cream:#fff6e2; --sky:#cdeafb; --card:#fff; --ink:#4a3b28; --ink-soft:#93836c;
+    --coral:#ff6b6b; --coral-d:#e84f4f; --yellow:#ffd93d; --yellow-d:#f5a623;
+    --blue:#4dabf7; --blue-d:#2f8fd6; --green:#51c96f; --green-d:#38a754; --grape:#b07be0; --grape-d:#9461c9;
+    --maru:"Zen Maru Gothic", system-ui, sans-serif;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; min-height:100%; font-family:var(--maru); color:var(--ink);
+    background:linear-gradient(180deg, var(--sky) 0%, #ffeede 38%, var(--cream) 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ふわふわ雲（ゲームと同じ世界観） */
+  .sky-deco{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .cloud{ position:absolute; background:#fff; border-radius:50%; opacity:.7;
+    box-shadow:40px 8px 0 -4px #fff, 78px 0 0 -8px #fff, -34px 6px 0 -6px #fff; }
+  .c1{ width:60px; height:60px; top:6%;  left:-15%; animation:drift 55s linear infinite; }
+  .c2{ width:44px; height:44px; top:16%; left:-15%; animation:drift 75s linear infinite; animation-delay:-25s; opacity:.55; }
+  .c3{ width:52px; height:52px; top:30%; left:-15%; animation:drift 65s linear infinite; animation-delay:-40s; opacity:.5; }
+  @keyframes drift{ to{ transform:translateX(135vw); } }
+
+  .wrap{ position:relative; z-index:1; max-width:760px; margin:0 auto;
+    padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom); }
+
+  /* ============ ヘッダー ============ */
+  header{ text-align:center; padding:38px 0 14px; }
+  .brand{ display:inline-flex; align-items:center; gap:10px;
+    font-weight:900; font-size:15px; color:var(--ink-soft);
+    background:#fff; border-radius:100px; padding:8px 18px; box-shadow:0 4px 0 rgba(0,0,0,.06); }
+  .brand .door{ font-size:20px; }
+  h1{ font-weight:900; line-height:1.25; margin:18px 0 0;
+    font-size:clamp(28px,8vw,44px); text-shadow:2px 2px 0 #fff; }
+  h1 .hl{ color:var(--coral); }
+  .lead{ font-weight:700; font-size:clamp(14px,3.6vw,17px); color:var(--ink);
+    margin:14px auto 0; max-width:30em; line-height:1.7; }
+
+  /* ============ 安心バッジ ============ */
+  .badges{ display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin:20px 0 6px; }
+  .badge{ font-weight:900; font-size:13px; color:var(--ink);
+    background:#fff; border-radius:100px; padding:9px 15px; box-shadow:0 4px 0 rgba(0,0,0,.07); }
+  .badge b{ color:var(--green-d); }
+
+  /* ============ ゲーム一覧 ============ */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:16px; margin:30px 0 10px; }
+  .card{ display:block; text-decoration:none; color:inherit; background:var(--card);
+    border-radius:26px; padding:20px 20px 18px; position:relative; overflow:hidden;
+    box-shadow:0 7px 0 rgba(0,0,0,.07), 0 16px 26px -14px rgba(0,0,0,.35);
+    transition:transform .15s, box-shadow .15s; }
+  .card:active{ transform:translateY(4px); box-shadow:0 3px 0 rgba(0,0,0,.07), 0 10px 18px -12px rgba(0,0,0,.35); }
+  @media(hover:hover){ .card:hover{ transform:translateY(-3px); box-shadow:0 10px 0 rgba(0,0,0,.07), 0 22px 30px -14px rgba(0,0,0,.38); } }
+  .card .icon{ font-size:54px; line-height:1; display:inline-block;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.12)); }
+  .card .tag{ position:absolute; top:18px; right:18px; font-weight:900; font-size:12px; color:#fff;
+    border-radius:100px; padding:6px 13px; box-shadow:0 3px 0 rgba(0,0,0,.12); }
+  .card h2{ font-weight:900; font-size:21px; margin:12px 0 0; }
+  .card .age{ font-weight:700; font-size:12px; color:var(--ink-soft); margin:4px 0 0; }
+  .card p{ font-weight:500; font-size:14px; line-height:1.65; color:var(--ink); margin:10px 0 14px; }
+  .card .play{ display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:15px; color:#fff;
+    border-radius:100px; padding:10px 20px; box-shadow:0 4px 0 rgba(0,0,0,.18); }
+  .card .play::after{ content:"▶"; font-size:11px; }
+
+  /* アクセントカラー（カードごと） */
+  .a-coral .tag,.a-coral .play{ background:var(--coral); } .a-coral .play{ box-shadow:0 4px 0 var(--coral-d); }
+  .a-blue  .tag,.a-blue  .play{ background:var(--blue);  } .a-blue  .play{ box-shadow:0 4px 0 var(--blue-d); }
+  .a-green .tag,.a-green .play{ background:var(--green); } .a-green .play{ box-shadow:0 4px 0 var(--green-d); }
+  .a-grape .tag,.a-grape .play{ background:var(--grape); } .a-grape .play{ box-shadow:0 4px 0 var(--grape-d); }
+  .a-yellow .tag,.a-yellow .play{ background:var(--yellow-d); } .a-yellow .play{ box-shadow:0 4px 0 #d98e12; }
+
+  /* ============ おとなの方へ ============ */
+  .note{ background:rgba(255,255,255,.6); border:3px dashed rgba(245,166,35,.5);
+    border-radius:24px; padding:22px 22px; margin:26px 0 10px; }
+  .note h3{ font-weight:900; font-size:17px; margin:0 0 10px; }
+  .note p{ font-weight:500; font-size:14px; line-height:1.8; margin:0; color:var(--ink); }
+
+  footer{ text-align:center; padding:26px 0 40px; color:var(--ink-soft); font-weight:700; font-size:13px; }
+
+  @media(max-width:480px){
+    header{ padding-top:26px; }
+    .grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky-deco" aria-hidden="true">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <span class="brand"><span class="door">🚪</span>とびら工作室</span>
+    <h1>あそびながら、<br><span class="hl">できた！</span>が ふえる。</h1>
+    <p class="lead">3〜5さいの ための、ちいさな 知育あそび。<br>スマホでも タブレットでも、すきな ものを えらんで すぐに あそべます。</p>
+    <div class="badges">
+      <span class="badge"><b>むりょう</b></span>
+      <span class="badge">インストール <b>いらない</b></span>
+      <span class="badge">こうこく <b>なし</b></span>
+      <span class="badge">かいいんとうろく <b>なし</b></span>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="note">
+    <h3>👋 おとなの方へ</h3>
+    <p>とびら工作室は、わが子のために作りはじめた、ちいさな個人プロジェクトです。
+    広告だらけ・課金だらけの知育アプリに疲れた経験から、<b>ぜんぶ無料・広告なし・インストール不要</b>で、
+    ブラウザを開くだけで安心して遊べることを大切にしています。
+    年齢のめやすは3〜5歳ですが、お子さまの様子に合わせて自由に選んでください。</p>
+  </section>
+
+  <footer>© とびら工作室</footer>
+</div>
+
+<script>
+  // ゲームを増やすときは、この配列に1つ追加するだけ
+  const GAMES = [
+    { icon:"🐤", title:"ひらがなアドベンチャー", tag:"ことば", accent:"a-coral",
+      age:"ひらがな・3〜5さい",
+      desc:"ひらがなを よみじゅんに あつめて、ことばを かんせい！ おとを ききながら、もじと なかよくなれる ぼうけん。",
+      url:"hiragana/" },
+    { icon:"🐰", title:"かぞえて ポン", tag:"かず", accent:"a-blue",
+      age:"かず・3〜5さい",
+      desc:"でてきた どうぶつを かぞえて、その かずの ボタンを ポン。1〜15まで、3だんかいの レベルで かずに つよくなる。",
+      url:"kazoete/" },
+    { icon:"🔡", title:"つなげて しりとり", tag:"ことば", accent:"a-green",
+      age:"しりとり・3〜5さい",
+      desc:"「さいごの おと」から はじまる ことばは どれ？ えと おとで、しりとりの ルールが しぜんに わかる。",
+      url:"shiritori/" },
+    { icon:"🧠", title:"おなじの どれだ", tag:"きおく", accent:"a-grape",
+      age:"きおく・3〜5さい",
+      desc:"めくって おぼえて、おなじ えを みつける しんけいすいじゃく。よく みて、おぼえる ちからを あそびながら そだてる。",
+      url:"onaji/" },
+    { icon:"🔺", title:"みつけて ポン", tag:"いろ・かたち", accent:"a-yellow",
+      age:"いろとかたち・3〜5さい",
+      desc:"いわれた いろ・かたちは どれ？ まる・さんかく・ほし…みて くらべて えらぶ、にんしきの だいいっぽ。",
+      url:"mitsukete/" },
+  ];
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = GAMES.map(g => `
+    <a class="card ${g.accent}" href="${g.url}">
+      <span class="tag">${g.tag}</span>
+      <span class="icon">${g.icon}</span>
+      <h2>${g.title}</h2>
+      <p class="age">${g.age}</p>
+      <p>${g.desc}</p>
+      <span class="play">あそぶ</span>
+    </a>
+  `).join('');
+</script>
+</body>
+</html>

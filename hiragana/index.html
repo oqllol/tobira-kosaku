@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1, viewport-fit=cover">
+<!-- 自分のアクセスを計測から除外: ?noga=1 でこの端末をオプトアウト / ?noga=0 で解除 -->
+<script>
+(function(){
+  var GA_ID = 'G-KFZ3HMW21V';
+  try {
+    var p = new URLSearchParams(location.search).get('noga');
+    if (p === '1') localStorage.setItem('ga-optout', '1');
+    else if (p === '0') localStorage.removeItem('ga-optout');
+    if (localStorage.getItem('ga-optout') === '1') window['ga-disable-' + GA_ID] = true;
+  } catch(e){}
+})();
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KFZ3HMW21V"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KFZ3HMW21V');
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ひらがな">
+<meta name="theme-color" content="#ffe5ec">
+<title>ひらがなアドベンチャー ｜ とびら工作室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; overscroll-behavior: none; }
+  body {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #ffe5ec 0%, #fff5d6 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Zen Maru Gothic', system-ui, sans-serif;
+    padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  h1 {
+    margin: 0 0 12px 0;
+    color: #ff6b6b;
+    font-size: 22px;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0,0,0,0.08);
+    letter-spacing: 1px;
+  }
+  #game-container {
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 32px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.1);
+    max-width: 100%;
+    line-height: 0;
+  }
+  #game-container canvas {
+    display: block;
+    max-width: 100%;
+    height: auto !important;
+    border-radius: 18px;
+  }
+  #mobile-controls {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 800px;
+    margin-top: 18px;
+    padding: 0 8px;
+  }
+  .control-group { display: flex; gap: 14px; }
+  .mobile-btn {
+    width: 72px; height: 72px;
+    border: none; border-radius: 50%;
+    background: #ff6b6b; color: white;
+    font-size: 32px; font-weight: 900;
+    box-shadow: 0 5px 0 #c92a2a, 0 8px 12px rgba(0,0,0,0.12);
+    cursor: pointer; touch-action: manipulation;
+    font-family: inherit;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .mobile-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #c92a2a, 0 4px 6px rgba(0,0,0,0.12);
+  }
+  #btn-jump {
+    background: #ffd93d; color: #5c3a00;
+    box-shadow: 0 5px 0 #f59f00, 0 8px 12px rgba(0,0,0,0.12);
+  }
+  #btn-jump:active { box-shadow: 0 2px 0 #f59f00, 0 4px 6px rgba(0,0,0,0.12); }
+  @media (max-width: 900px), (pointer: coarse) {
+    /* スマホ: ゲームは上の領域いっぱいに表示し、操作ボタンは下の専用エリアに置く */
+    body { padding: 0; height: 100dvh; justify-content: flex-start; }
+    h1, .hint { display: none; }
+    #game-container {
+      border-radius: 0;
+      box-shadow: none;
+      width: 100vw;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #9bd6f5;
+    }
+    #game-container canvas { border-radius: 0; }
+    #mobile-controls {
+      display: flex;
+      position: static;
+      width: 100vw;
+      max-width: none;
+      margin: 0;
+      align-items: center;
+      padding: 8px calc(18px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+      background: #ffe9c7;
+      z-index: 50;
+    }
+  }
+  .hint { margin-top: 10px; font-size: 13px; color: #888; }
+  
+  /* ミュートボタン */
+  #btn-mute {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    right: calc(14px + env(safe-area-inset-right));
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.92);
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    z-index: 100;
+    font-family: inherit;
+    transition: transform 0.1s;
+  }
+  #btn-mute:active { transform: scale(0.92); }
+
+  /* 「ホーム画面に追加」案内バナー (ブラウザ起動時のみJSで表示) */
+  #a2hs-banner {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 94vw;
+    z-index: 200;
+    background: #fff;
+    color: #5c3a00;
+    border: 2px solid #ffd93d;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  #a2hs-banner.show { display: flex; }
+  #a2hs-banner .a2hs-text { flex: 1; }
+  #a2hs-banner .a2hs-close {
+    flex: none;
+    border: none;
+    background: #ffe9c7;
+    color: #5c3a00;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    font-size: 18px; font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<h1>🌟 ひらがなアドベンチャー 🌟</h1>
+<button id="btn-mute" aria-label="ミュート">🔊</button>
+<div id="a2hs-banner" role="note">
+  <span class="a2hs-text">📲 「ホームがめんに ついか」すると ぜんがめんで あそべるよ（したの URLバーが きえます）</span>
+  <button class="a2hs-close" id="a2hs-close" aria-label="とじる">×</button>
+</div>
+<div id="game-container"></div>
+<div id="mobile-controls">
+  <div class="control-group">
+    <button class="mobile-btn" id="btn-left">←</button>
+    <button class="mobile-btn" id="btn-right">→</button>
+  </div>
+  <div class="control-group">
+    <button class="mobile-btn" id="btn-jump">↑</button>
+  </div>
+</div>
+<p class="hint">PC: ← → で移動 / ↑ または スペース でジャンプ</p>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+/* ============================================================
+   ひらがなアドベンチャー
+   Aコンセプト: 単語づくりステージ
+   ============================================================ */
+
+// スマホ(タッチ端末)では設計解像度の横幅を半分(400)にして、画面上での見た目を約2倍に拡大する。
+// CSSのメディアクエリ (max-width:900px, pointer:coarse) と条件を一致させる。
+const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
+const GAME_WIDTH = IS_TOUCH ? 400 : 800;
+const BASE_HEIGHT = 600;
+// スマホは下部の操作エリア(ストリップ)を除いた領域に合わせて高さを決める。
+// 増えた分(VOFFSET)は上部の空にして、地面・足場・プレイヤーは画面下に寄せる。
+const CONTROL_STRIP = IS_TOUCH ? 130 : 0;
+const GAME_HEIGHT = IS_TOUCH
+  ? Math.max(BASE_HEIGHT, Math.min(1400,
+      Math.round(GAME_WIDTH * (window.innerHeight - CONTROL_STRIP) / Math.max(window.innerWidth, 1))))
+  : BASE_HEIGHT;
+const VOFFSET = GAME_HEIGHT - BASE_HEIGHT;
+const WORLD_WIDTH = 1600;
+
+/* ============================================================
+   ステージ定義
+   word: 集める順番(=単語のつづり) / letters: 各文字の配置(順番はバラバラでOK)
+   座標は基準高さ600での値。実際は VOFFSET を足して画面下へ寄せる。
+   地面top=560 / ジャンプ到達 約182px。文字は足場topの60px上(=中心y-71)。
+   ============================================================ */
+const STAGES = [
+  {
+    word: ['り', 'ん', 'ご'], emoji: '🍎',
+    platforms: [
+      { x: 280,  y: 485, w: 160 },
+      { x: 540,  y: 425, w: 160 },
+      { x: 800,  y: 365, w: 160 },
+      { x: 1060, y: 425, w: 160 },
+      { x: 1320, y: 485, w: 160 }
+    ],
+    letters: [
+      { char: 'り', x: 280,  y: 414 },
+      { char: 'ん', x: 800,  y: 294 },
+      { char: 'ご', x: 1320, y: 414 }
+    ]
+  },
+  {
+    // みかん: なだらかなジグザグの新コース。配置は読み順とは別(中→左→右)。
+    word: ['み', 'か', 'ん'], emoji: '🍊',
+    platforms: [
+      { x: 300,  y: 460, w: 160 },
+      { x: 560,  y: 420, w: 140 },
+      { x: 820,  y: 460, w: 160 },
+      { x: 1080, y: 420, w: 140 },
+      { x: 1340, y: 460, w: 160 }
+    ],
+    letters: [
+      { char: 'か', x: 300,  y: 389 },  // 左
+      { char: 'み', x: 820,  y: 389 },  // 中央
+      { char: 'ん', x: 1340, y: 389 }   // 右
+    ]
+  }
+];
+
+// プレイヤー物理 (子供向けに緩め)
+const GRAVITY = 800;
+const JUMP_VELOCITY = -540;  // max jump height ≈ 182px
+const MOVE_SPEED = 230;
+
+const mobileInput = { left: false, right: false, jump: false };
+
+/* ============================================================
+   音声クリップ (Kyoko の読み上げを MP3 化して埋め込み)
+   iOS では speechSynthesis が不安定なため、BGM と同じ Web Audio で再生する。
+   ============================================================ */
+const VOICE_CLIPS = {"りんご": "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", "り": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAAWGluZwAAAA8AAAAKAAAFfQBQUFBQUFBQUFBeXl5eXl5eXl5ehISEhISEhISEhKGhoaGhoaGhoaG4uLi4uLi4uLi40NDQ0NDQ0NDQ0OPj4+Pj4+Pj4+P29vb29vb29vb2+/v7+/v7+/v7+/////////////8AAAAATGF2YzYyLjExAAAAAAAAAAAAAAAAJAPFAAAAAAAABX3ks9kwAAAAAAAAAAAAAAAAAP/zkMQABDgGdkFBAAEEJ24AAAHRx5AAEAAGHh4eHpcMkQqApgAAAAABgM7SFMAF/7I6t1qQ3CiC3Yb/3Mp1YXk4gkOF////5wy3/0BhVQAAOizSr0zxrsjmrclQBdGVcUBtOqWCqXbcyKWYA8UDywGHgStw0IaSrRSEoOR4BQN00y4qlIvIFAjaOFcJyjnyPy7ij1HscpKGV+qUnbMpPxM6scMO99uBOynYjTTnZ0WcZOB5mOa0MT+MP6I8mfslE8Jgwhfil5mOc60AHRtdkuhqtlVyNWUIZ2fEGfT831tuOhUR9b7HOr1GgBDjYQpHXyyrNH0RTK9IrqJCz/i1vnd77vv0pv/zMMTnC9hmrxmYEAS/9773be9ysFRC4m1fE4Hf/5boXGIUYAEnLuO0Xt/8Y1VhC0hNM39iBFpF9rNhJK4jwT2EbfR8CQB6cFSKcUv1Hf/zgMT4Mzqyqn+aeSAn5wvfzOceQ0HhGCc9EOE44vEUH57Y+aj5p70OQ8cae5VTjFep+jo3//sY1D0Y9T00////Rn+hkyYcqqiO6okxjyDD5xlCB9SS4MMv5RlCiBcGx5c+B8AyeZjgAWrT6yxoCxNW6rrWyEhdem3h2kfL/3vI4swMwqAfmjHopRxNH1drLil/vMqaW/70ViP//zr/+C8/pQ3UHf+p+i4OGNbTqHRd0eool8OefemyJDKcVOOKJnD4sLuY9msrV//q7XUXKRD/82DE7iBDXr5/zzgA5gMhYodME17P/q0E0DSjz8NFHSit3R2aXrvEdaAxXiqngAJ2O8SX8qQ8f2gkLA9f/L0vdPizAWG+fATgmtdX2/J7EpSbAwN/wIAn+XDgLaf1/wano4Qnu8CgTmPZAoAit2SKGwYPhx5hRlOcqaqRv////ZXuszmRjvt////78ye79LOVKkSecTlI7/+iaoX/81DE/CIaZqXcw8rcYEsiXqewD99vq356nDr2wHSCCe28ToNRraJkt2rlLbhIKv9bRXP9jExrzMn01KUr5lnayKhTUFI5AJS/1IZ2e6//LX+rd3Kils1YoOhqKFn///sffERWRuCp1X7fEX5ZwAFmJh/AX/qI26YEIgY2mAAwWq0O//NQxOgco16+fnoFMGJR8VJRho7TcBUuHONfyqxmpfBXyVol1hoGwVAQSNVnQVcGgL24NaMs0lBUSkQk8NLGgKGv6v76/b8O96rUMGmKJUxBTUVMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/zQMTqF/JOwn56RJSqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//NAxOUUSOqWfloGbKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/8xDE7gFAAlgAAAABqqqqqqqqqqqqqqqqqv/zEMTyAAAD/AAAAACqqqqqqqqqqqqqqqqq", "ん": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAAWGluZwAAAA8AAAAIAAAE4gBaWlpaWlpaWlpaWlqQkJCQkJCQkJCQkJCqqqqqqqqqqqqqqqqqxcXFxcXFxcXFxcXF5eXl5eXl5eXl5eXl5fX19fX19fX19fX19fr6+vr6+vr6+vr6+vr///////////////8AAAAATGF2YzYyLjExAAAAAAAAAAAAAAAAJAPGAAAAAAAABOIyd2rHAAAAAAAAAAAAAAAAAP/zkMQACfAGgl9AAAABGOWAAfbYAFwfeCAPpLg+BAQBCUB9///9YOHPP/wffqBB3/wff/BBAAODa0Ek3DwXFpgERewzR59gpQgoQ2GdmMHKxCMCHOFomIDA4goSW/X+jaCns7gdzkyY62rMIZkzX3HQFQxA6qMPU7Y0Jaa8mpaVxmmxeUQ05TjtMWPLnch6WXaJsjT2x1r01UsWHfzt8jstkPJmM4crzWVy5Yj7jqaSCffyk4uymjWPKmGoamYGhOUpjl6NR3JlkgprH2OdqVMM8qWkjU1WxylW68smotKu75l++fv/3ZvXsqeX0/Pw7nK4T2Ua7lr8t5dx+trCta/////////zkMTQPXO+ib+awQH///n8NzljDLnZZLML+rFvWEP291YZjOsb01av1ed3j929es6eSQAMZEi7b+b26TBjzrByre2eStUSRT9SPT6U1Le+CINhm9q0ChphY6mMjOhS2nc51GoJIquqNI8hmU53QXdrIx50EhUqjGKv/+d+cXOWjzICCDiad8cA4+Rg+BAu7L7UEMlVE2t+oqovSBLduA2pnoxYHtiQk8GovZIoKLOyo9dy7mjjrl9L1fjfpo65eDDL4HSXW0nkGVfonuWxALCDGC3i4+zx9pbQkvH/IveWL0WLnwQE7lv///4YB94YHFzgekxAGCBQoMyO7/9XP1QqoG8bUf/zUMTSE6nCjlnZKAGJyjQyJ7pGwFxWjRvhVJ4g6blBodnHKZKm1fMNFXWwtOQ0Le808vVykQ3Gvf8JRUli4UBuWHhTyqTMjpIcRipIoRw+RxmfQwePHFxNMlfyiTLDCqkwQnYjGMNS1bn//////////0mXlrGxiylyHoemh8JFDo//81DE+B0CKoIeDpAUOYbR9jSVB4Hzig5L//11RYablul/wBM4gmCpYMfaqfGOCtdi0afGJAIeEgKQEsSljqw0SEwNFQV1nQ0DIK0qcsBAWVUeUMDpVwTcWf4NPLdBFPiIrpt/q8rKxEpMQU1FTEFNRTMuMTAwqqqqqqqqqqqqqqqq//NgxPkkm2aSvsJQpKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//MwxPUTGG6RvgsMAKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//MQxOkAAAP8AAAAAKqqqqqqqqqqqqqqqqr/8xDE8gAAA0gAAAAAqqqqqqqqqqqqqqqqqg==", "ご": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAAWGluZwAAAA8AAAAKAAAFfQBQUFBQUFBQUFBoaGhoaGhoaGhohISEhISEhISEhKGhoaGhoaGhoaG4uLi4uLi4uLi4y8vLy8vLy8vLy+Pj4+Pj4+Pj4+Px8fHx8fHx8fHx+/v7+/v7+/v7+/////////////8AAAAATGF2YzYyLjExAAAAAAAAAAAAAAAAJANDAAAAAAAABX3mB1wjAAAAAAAAAAAAAAAAAP/zkMQAA0gCnmAAAADA2+QCgU5h9FxSH/8PqmEKCE7vqjnLE3lAtBykxojhwJRbFDIl4IFFPszihc+KkUMryB0ZCbVkINNP6U8gUr0q+ndDzG3O8Y8kMADH//LGzGcDHITIRjnc7/6p8/1qd1Vsin////9GRjnQQoG4EWH5E//+hucw+GLgrOyT/3t+6xVmDTc7YiCgUUQHPx1RYxYuOOPEJLUpQqmYWIgJEex9KRiaXbotOlcLZ8zxkMQlRJIIJsvb9VT5aigosETMORzy0stTv3/6M7ziAoIi7ig8YwghyEP+nyKSzB5UEgMIjjFUgs0pf//sr/Z9/////pd2ViiCIoow9P/zUMTqGnM+jl5ARYhhEcJsPFQkoWAtKf/1wHUB+kK73J1wXc8u4CEIULItzbcDIrB+Sze1KGJm8DA8LrKRS4aUwvPHcBIwY/54eQl/jyCJU8JCArqCDf/BsWfqjwc+WH7/RUriVQQDpWXC0kAnmyQ2G7DeiglwS7a9SB2MNFDifUz/82DE9SObXqJe2wsENbf7aWI1j9Oc8/O///////+63Q+qGSY8SxEHYIEO4uiACA3/Ru/X0+Vj6qIaMOeWUdCq1Q2se0ghoxKxnKILCDWv8xJcBJq0CKEZRpQQBYspFAqHj5X6Ycv3Fl8Rf9FL6AAJf7GZZBICilGQsCUO9Hrwi/PLyliTZq7WqmQaFAUCLP//9dFiFEi6QksYsrP/82DE9SGDYp2+0sUYd6CYkagwOWCIADPtEr9tZq/9ccO6vO3IYGkuPuSQwnoAms0SG/BGxmxb3UgchevjR2E5Ze/fxi4uN3+2dQ1qcIKkZUfOiIQimL5vcQzJUx12fdFVWuUzzlSv9P5F0qZ3NmkBgYhR///xAxQDBAWFC6lBYiOYSOG0vEKAApWk/YKlNa4z8tFB+s3AV3CJ7J3/81DE/h1yQq2+w0bsw0rOg3clDSlul/mbSmWR1aSYMVe51KeHaK9Ys67uVVI1jNnl/yGdPLPhwm1qx7MxmZmsdZrD9qanzROiL/ZUJfBcr///1tQwg6hFwdY5W64rgABnzbulEXTgKkrRZKkdq7AA3C+e/SFm4jQGib0uCLGxVZYV//NAxP0cukKyXsPEsCrg1hxQcNPVMCwd8sPPSyjy9Z68sp/+SLHhYJhqVd///+p6wVI4V3eKvWqiRyygTglCa60tnE/Id2UlDBcqTEFNRTMuMTBMQU1FMy4xMDCqqqqqqqqqqqqqqqr/81DE5Rl5tpz+wM0wqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//MwxPQTmI6RHkPSSKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//MgxOYEoD5+QDBGAaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/zEMTyAAAD/AAAAACqqqqqqqqqqqqqqqqq", "ちがうよ": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAAWGluZwAAAA8AAAAdAAAQXAAbGxsuLi45OTk5QkJCTExMTFVVVV1dXV1iYmJtbW1tenp6goKCiIiIiJCQkJeXl5efn5+mpqamrq6utra2tr6+vsXFxcvLy8vT09Pd3d3d5ubm7Ozs7PT09Pv7+/v+/v7///8AAAAATGF2YzYyLjExAAAAAAAAAAAAAAAAJAJSAAAAAAAAEFz39sILAAAAAAAAAAAAAAAAAP/zkMQAB0ACbZVAAACUrCAw0AEJcHwcDDhOHzn+D7///BD////8oCGsEHrM5o+12vH4+pwUAgKLLFcIWnQiouiHFtMqZWncTFpmOwlXrN275z8gn55o121SWa0fi0tjM+xDOjv3H3l12OUTd3Kfekxt9xi8xhQ2KuUcfukr2pa6ksllPUl7I3cuy+ff6Dofg2av5SWLtjc6MZSu5IqGUQEyJt3Uij6PVVt012emJmebhUx5/16e3OPS77xxfXP/+VIxLobfOgnI/Xp6KvRsIvuQZDKGMHhj9529SjFpmGeG///ysXJZE4HfyA5VI965/+rYvd6HlelFNd6mKiMAUeVLd1/M9//zoMTbQuwWjl+YwQRuvhj/9//////w3RQ/TUliDZmZ1r+b/vbm8ZijgN/KjzwY9DoySHK+duxX13durFrSuru6mXZ/ImDaNP9DWAvL2LBH6nkOG8GrY4ranIWepYddRY3xmlawY+fX61afG94ta1/8b+8xv8ZxDfvnk9Id7z/XzX6zj33LnGcX+q0+vr/OM7eZphhVzK2R1PGgM0b////4+9WnY5ULdwVMy0JgcpeERKX9egItPpK76DTre8w4UHMtY/VLM9Xlmk8rh4NIu/rP+vv6+bfeN2rfeI+ma+abvmFWa8a+NymZMkXtO2NtOPePh+p3y+zLm7+9QAdCPTvQ0wEpTzjEedybYO1qWWI3IxHh0suyBTksaxkq6VVSo1ofv/hHuKRCBQyA4YQxAEEF9jSRcXHxQ17/83DE+y1Tfp8dz3gAy3qKGsQRZ6ExEf/99EPbDqSWrT///+752PEqCCYNFz44Kkc8uqJr0iVpmtwt/1EDBTi94Wu6Xo1R4r3ASor7zMp6mlMABRnrYIBGQCDAcNGW/PYw7BwHiQLqLmLSR9VIb4rGKA4cDI8GDA4CU2HtdtNPWW58jiUpkQ7zpEUOAnkwFxpDs54iUb/UVseK13a7E1n2IRqmIRuZJ5jkIaeeLB6IbMOHvLfHtP/zYMTuIGJevx4OEBAkctczFtz1E1w3rTNkitrQ0PeoiTSjlryR51giIlToKCWJdH+8tyrBHLAFzt2WhNiGSPLUVWWJhrqaehEyO2raldaJmBJZzI7QS3IEjBtsobkFM1y+uxoIE4tdkkpT8aZez4DYmP2lI6H30qaMh2ikz4uv3dR8S6t0Es0L2rLmq5Lk6SUHv6syP1K8vr6p1f/zYMT7KApqsx7u0FAYzEkWQ0qUur2b++q/Qxbm//////3/5NDuQJohGhYbEpNZ+lpr/fqLqoAEApqIbgA/WQWSAWcExCKz7LlWiA//EIqI1IMqSJDFn9206bZoMBTXoLtO7AK74kCv/yiLPlEhZnYaQ2yGcxjLbm0blLmKXsXRQWw2KHvcI7XQqGw0UHtOv+v18jYdJTPaim32/f/zYMTpIItWvx7axPhC0XlRRNWFBGOHd3zRu30GwZOKg8AYJN3GJGEIHU+4BmtnsqyEx3pwn/oPIbEYPjgaGeLgqdiK1QNA1/YwC3JQYIvAx7unJFiV0zpsgUUXfHBmkL+Q/3Hd4as2tt/+L0pyABn7b+ty325WLOeVdfC6JBhXv2mfoBwefAxRrduBVAwaFAQdxpa/e1AnEIY3J//zUMT1Gsnmux4zyhyNmoivj0fQTnUom6DQb58XwyC2FvLsnFcwqqKiRhKZcMymZuZuKN8WQczroAE9OFmXk5pHXSQIAQyrhwhGGtlIEcplqxf5+cbL/6UL6vnKOMK9Q3Mm25B9iZ0s3oB+DL4gf5mLnH+3Qb759v2ZVJAqYQGHiYX/8zDE/hZowrMeSsYwaxxtuxtnbud/rxFYG9lJGM0qn5TpPhH0kYGdhsJgAOY0WmvIB5tuHOaoF9uOoMl+YoFS17d/NSmAFptvqOtJVtT/83DE5SeSvq7+08btXAADIC3WnKGUtdUeVlLsPx+noXCefsT04tEtf82rj+3gV66hBO5GfktWtSDiWwTfEe5UMovn7pKsRyspMRLfcYoYiAagZkdTu87zoV0ZXec7///////prRKHI4cjGFDoOHBIEFixkDilDxmHqIL/LUKcDoWqpwhBVFgu1Hbd2DUk1bp8trZ3UgSzvUFqYvP+FfOxDRDh+OZ/r5pV16/hzOtNiQuf//WgJf/zgMTvLpOOsx7bBWzWxfLPeU87SQFJzqUQ3qx/re5ETMjB5ItGNjBoyiVfGvOdZm3V5uNNOqCes6AFLSixBRRx5xH///i9hkWBs0oMpNgdjPst3pp1tG2nBqEKxfguffpbdZ/blm0t6a1ZWooaBX16hAhQXrUdAfT31iC/pCwAT7WQSQE+GxH+GKDUxJSfoUWaZCQeQ2RnbXrpOu+uUaDY4cGLSNqP/+s9HiASm1hZSyOYRd//VWrXBHFF5+tS67CJpYq/uBks02p4uo0FiID/81DE9x+p7ssewJNkGN6K6z4iX6oh00NJi+BDv9AIAFkb3SrNx4v/5lwU80+fOGRrJDpUk2z7tlYWUiEe5zzDSUkKI2yixfHEe///3oqUH2hYzS1v/99Fyn3wDDXuwA23Fw0JPVprE0Dtb5bMqiLwBWLyZmgYLMgKY89akBYDdudD//NAxO0X2RrO/ntQmCGG3H6tQngZkhhPU1oB6Y4TX4Qvwb/7Ts7yiED2jhzJiH2tnvtfCglnAmMFFuI6lf//zKyAlfA7UlgAKqS/9VkrsQPCCoQAOFJ6AVE5uVWd6rxwkkhikvd1m3T/81DE6Bkp5sr+e0a0LI0XYm0iFSWSDQ1/n4d27a3db//0XQhfO6tdji+7BfTnWChg3+HwX6An82XLFV1rvYrXW/UsZocp8uj//WayzkRySKx01avt/////vZiTbvcwfF7IkW2imLfTaZTVYQAINHb6J32yk7Dv4ggAMtIDdWtTCDt//NAxPgbGW6yPnwEmI3fNatPZPCNVxn4axIUbiFuvwC/gZx87VYop23IAMF2+NTfkD1fqt6oIEvd1N7a3WUsobVKO9aP/bdtGKUjuInKW0yM5v////+t3oznMDDIdrhkYEKAqJRhIj//81DE5hzrTqpeystA/84x75CNNZ6kpm1q7Z/DN8AGTdzg3ruU3wys/UNWm4QRLa+PUfZyd5EruAeu2uPjUPj8ZupFA8XyxBqdP75cg7aIgQUnwjmK8AYUrpkfZnVLImT3M6Xv99tatpKynqcGoPF3Rv//rqiqzQMLCZqn//3sKpLR//NQxOcdg0qyfnqFROSVoAFemMpE5fI50mMxKwLvNqz78AfAooPkeNpbguWrMB7lXo17O6yGcbSQUBmOKIHw8BAKINUqIiXWVr/rPIpDIKFODmkUj1gsJgcCQmMDl9KerMCMk9wZ///qyBcUh2oXINO//rzda0yiEwAISTQXHvbX/v/zUMTmHJJGpb7LxHw6pXbLAw/WNlL5UcKSPQ6Vl5TnOFAu/IuGNl1/+uL+3w8XilRYDUpIshU67Fqaf/5EsM4iYLMu//nqzmgq9Q9meX7/+XSb+nYZkSHqgMyV///1KZcBHAcUavs+r00TBJJGykAB3vGHyt3Fj3eV16DF5Z2N4On/81DE6BopXrJ+m8pU4Ia6Szdm5d01VwndOyVBhH68fwJWtx3/uql/eGVLPhrIaKsBjiBZZCIYMA+dFyB8SAF7MTlmBkTtJ2mSZxzDNmLIIqCv///ocNmyi8LTH3f+1l6abAFqniMATPGt6z1Yf48tuZ/umWxl3XeOwLVmcMOStPdk//NQxPQa4lKnFsPGWK/EwCd1nFyCJyRAPGfkUroyflsVyy9lW0F46U3LA0H66J9hE08UAiTjTzxdjHu/y4EJFwzZ//Qy6lRpbdGq67//X4/IM+bqW4beWXNVNzCqI4al+xTNJLTuvqvfpyz8N027UGo3rjszug+R/2vLDze1A+n6Ef/zQMT9GaEmqnbDxli8/YoGGSiKl97GIQ5Rd7U0vMA+aLqUphdLgAaDjkkRtzG////clcPlGGVBG94/W+3+Qa+ioDUfLdqAVfJKSBLX5tIBXMCX7twgAPhh5rd7TMz+YS4t+7bzG5ER//NAxPEZAW6mfsFM8AfMYbEQRRK5EbxK3ELzr5ui3De9EzEzg0vs3CnfzP5AZbpDgLaECiWIxwINYWO5jSfoyMdJChLsrOzGq9Ge9VzJShKMyS2RCHf+RX5//+nVJFSimVF9b0RWRHT/81DE6BlxYrJ2wwTkdzNZn+u/0tuqqVz1syCk4mS1gAEeYY8ylfKe01XWyoAVDrL7qfyCOtu9VX2cGi/UVtvSIiRGUa5B9ekfcFJ5Hh/IF5N8Ybxr51jFwqsxXrC4LEbwSoJP41/tqw0mY4dAiuvqfIinEUViC9HSjI/03uz9UdX3//NgxPck2/qufsvFCTpMZeZHeqFVqP////e7Iz2OpSvNFA+DJcUD4Ct27v/OvqWBsAORxlG9x51KL/Khmy8ytUqphu0/j+TABY1/H4m/QlPDfJlG9yrf7p4bUtvf6COEPRgXS3QifzehX+3UTFeowCtybUuVkrRCs7eX6P003NVSlQyqhLIZU///////9VMqCTHBM8ShYhv//6Mi//NgxPIhIzayftPLCBUE+HPvd+ZCsDJoXhnKkkRsKV86+hniCQ8zT0D+jgSB0TiEXZmrmGdP/Se7Fm1OZKAlcjTCuhmbVl6Gf/1ZFaVJuR/F52awW8MzFE2ljH9pH9/+MtYoFOMHG4MeBEUV///UtTGlAkFAKHIMgHa61QtNzv+qoAAAAv6bvlFa5jIPC761QgSE2c/p+SlRO4L2//NAxPwbOy6uXsKLJCronS24+GHYKJUv9143SCiYZWBhSiQOioCR+JiwdKlXqzodiICrKlvywNDwEFAaPHRYNFXVPq//7cSpwE8jiKV76oAUkpYALkIOGAn1wowFdYGFkHUhoqZCT8H/81DE6hzyTpQ2yIcsr///ypH6CRUAgIChqkxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//NAxOsXQOqWXmPGbKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/8yDE6QlgVnZYCIYAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//MQxOoAAAP8AAAAAKqqqqqqqqqqqqqqqqo=", "みかん": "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", "み": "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", "か": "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"};
+
+/* ============================================================
+   BGM (Web Audio API で生成 - 著作権フリー)
+   ============================================================ */
+class BGM {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.playing = false;
+    this.muted = false;
+    this.timeoutId = null;
+    this.targetVolume = 0.07;
+    this.voiceGain = null;
+    this.voiceBuffers = {};   // デコード済み音声のキャッシュ
+  }
+
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = 0;
+    // やわらかい音にするためローパスフィルター
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2400;
+    this.masterGain.connect(filter);
+    filter.connect(this.ctx.destination);
+    // 読み上げ音声用 (BGMより大きめ・フィルターを通さずクリアに)
+    this.voiceGain = this.ctx.createGain();
+    this.voiceGain.gain.value = 1.0;
+    this.voiceGain.connect(this.ctx.destination);
+  }
+
+  // base64文字列 → ArrayBuffer
+  _b64ToArrayBuffer(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  // 単語の読み上げ音声を再生 (BGMを一時的に下げる)
+  playVoice(word) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const clips = (typeof VOICE_CLIPS !== 'undefined') ? VOICE_CLIPS : null;
+    if (!clips || !clips[word]) return;
+    const playBuf = (buf) => {
+      this.duck();
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(this.voiceGain);
+      src.onended = () => this.unduck();
+      src.start();
+    };
+    if (this.voiceBuffers[word]) { playBuf(this.voiceBuffers[word]); return; }
+    try {
+      const ab = this._b64ToArrayBuffer(clips[word]);
+      this.ctx.decodeAudioData(ab, (buf) => {
+        this.voiceBuffers[word] = buf;
+        playBuf(buf);
+      }, () => {});
+    } catch (e) {}
+  }
+
+  start() {
+    this.init();
+    if (!this.ctx || this.playing) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.playing = true;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(
+      this.muted ? 0 : this.targetVolume, now + 1.8
+    );
+    this.scheduleLoop();
+  }
+
+  scheduleLoop() {
+    if (!this.playing || !this.ctx) return;
+    const now = this.ctx.currentTime + 0.05;
+    const beat = 0.45;
+    // C - G - Am - F の進行 (やさしい王道)
+    const chords = [
+      { arp: [523.25, 659.25, 783.99, 659.25], bass: 130.81 }, // C: C E G E
+      { arp: [392.00, 493.88, 587.33, 493.88], bass: 196.00 }, // G: G B D B
+      { arp: [440.00, 523.25, 659.25, 523.25], bass: 220.00 }, // Am: A C E C
+      { arp: [349.23, 440.00, 523.25, 440.00], bass: 174.61 }  // F: F A C A
+    ];
+    chords.forEach((chord, ci) => {
+      this.playBass(chord.bass, now + ci * 4 * beat, 4 * beat * 0.95);
+      chord.arp.forEach((freq, ni) => {
+        this.playArp(freq, now + (ci * 4 + ni) * beat, beat * 0.85);
+      });
+    });
+    const loopDuration = chords.length * 4 * beat;
+    this.timeoutId = setTimeout(() => this.scheduleLoop(), loopDuration * 1000 - 80);
+  }
+
+  playArp(freq, startTime, duration) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(0.4, startTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  playBass(freq, startTime, duration) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(0.28, startTime + 0.1);
+    g.gain.setValueAtTime(0.22, startTime + duration * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  // 音声読み上げ中はBGMを一時的に下げる
+  duck() {
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(this.targetVolume * 0.25, now + 0.12);
+  }
+  unduck() {
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(this.targetVolume, now + 0.5);
+  }
+
+  // クリア時: ファンファーレ
+  playFanfare() {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const now = this.ctx.currentTime;
+    const out = this.ctx.createGain();
+    out.gain.value = 0.22;
+    out.connect(this.ctx.destination);
+    const notes = [
+      { f: 523.25,  t: 0.00, d: 0.16 }, // C5
+      { f: 659.25,  t: 0.13, d: 0.16 }, // E5
+      { f: 783.99,  t: 0.26, d: 0.16 }, // G5
+      { f: 1046.50, t: 0.39, d: 0.60 }  // C6 (のばす)
+    ];
+    notes.forEach(n => {
+      const st = now + n.t;
+      // メイン (三角波)
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = n.f;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0, st);
+      g.gain.linearRampToValueAtTime(0.35, st + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+      osc.connect(g); g.connect(out);
+      osc.start(st); osc.stop(st + n.d + 0.05);
+      // 1オクターブ上をうっすら重ねてキラキラに
+      const osc2 = this.ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.value = n.f * 2;
+      const g2 = this.ctx.createGain();
+      g2.gain.setValueAtTime(0, st);
+      g2.gain.linearRampToValueAtTime(0.12, st + 0.02);
+      g2.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+      osc2.connect(g2); g2.connect(out);
+      osc2.start(st); osc2.stop(st + n.d + 0.05);
+    });
+  }
+
+  // クリア時: 拍手＋歓声 (ノイズ合成)
+  playApplause(duration = 3.2) {
+    this.init();
+    if (!this.ctx || this.muted) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const now = this.ctx.currentTime;
+
+    // 拍手1発分の短いノイズ素材
+    const clapLen = Math.floor(this.ctx.sampleRate * 0.05);
+    const clapBuf = this.ctx.createBuffer(1, clapLen, this.ctx.sampleRate);
+    const cd = clapBuf.getChannelData(0);
+    for (let i = 0; i < clapLen; i++) cd[i] = Math.random() * 2 - 1;
+
+    const out = this.ctx.createGain();
+    out.gain.value = 0.30;
+    out.connect(this.ctx.destination);
+
+    // 個々の拍手をたくさんスケジュール (立ち上がり→持続→フェード)
+    const clapsPerSec = 38;
+    const total = Math.floor(duration * clapsPerSec);
+    for (let i = 0; i < total; i++) {
+      const t = now + (i / clapsPerSec) + (Math.random() * 0.025);
+      const prog = (t - now) / duration;
+      let intensity = 1;
+      if (prog < 0.12) intensity = prog / 0.12;
+      else if (prog > 0.72) intensity = (1 - prog) / 0.28;
+      intensity = Math.max(0, Math.min(1, intensity));
+      this._oneClap(clapBuf, t, intensity, out);
+    }
+
+    // 歓声っぽいザワザワしたノイズベッド (拍手より短く切り上げる)
+    const bedDuration = 1.4;
+    const bedBuf = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+    const bd = bedBuf.getChannelData(0);
+    for (let i = 0; i < bd.length; i++) bd[i] = Math.random() * 2 - 1;
+    const bedSrc = this.ctx.createBufferSource();
+    bedSrc.buffer = bedBuf;
+    bedSrc.loop = true;
+    const bedFilter = this.ctx.createBiquadFilter();
+    bedFilter.type = 'bandpass';
+    bedFilter.frequency.value = 1300;
+    bedFilter.Q.value = 0.4;
+    const bedGain = this.ctx.createGain();
+    bedGain.gain.setValueAtTime(0, now);
+    bedGain.gain.linearRampToValueAtTime(0.07, now + 0.3);
+    bedGain.gain.setValueAtTime(0.07, now + bedDuration - 0.5);
+    bedGain.gain.linearRampToValueAtTime(0, now + bedDuration);
+    bedSrc.connect(bedFilter); bedFilter.connect(bedGain);
+    bedGain.connect(this.ctx.destination);
+    bedSrc.start(now); bedSrc.stop(now + bedDuration + 0.1);
+  }
+
+  _oneClap(buf, startTime, intensity, dest) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 900 + Math.random() * 1600;
+    filter.Q.value = 0.7;
+    const g = this.ctx.createGain();
+    const vol = (0.12 + Math.random() * 0.16) * intensity;
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(vol, startTime + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.025 + Math.random() * 0.02);
+    src.connect(filter); filter.connect(g); g.connect(dest);
+    src.start(startTime); src.stop(startTime + 0.08);
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.ctx && this.masterGain) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+      this.masterGain.gain.linearRampToValueAtTime(
+        this.muted ? 0 : this.targetVolume, now + 0.3
+      );
+    }
+    return this.muted;
+  }
+}
+
+const bgm = new BGM();
+
+/* ============================================================
+   タイトル画面
+   ============================================================ */
+class TitleScene extends Phaser.Scene {
+  constructor() { super('TitleScene'); }
+
+  create() {
+    const vo = VOFFSET;          // 地面を画面下に寄せる量
+    const mo = VOFFSET * 0.5;    // メニューを縦中央寄りにする量
+    this.cameras.main.setBackgroundColor('#9bd6f5');
+    for (let i = 0; i < 5; i++) {
+      const x = 80 + i * 160 + Math.random() * 40;
+      const y = 70 + Math.random() * 70;
+      this.drawCloud(x, y);
+    }
+    this.add.rectangle(GAME_WIDTH / 2, 580 + vo, GAME_WIDTH, 40, 0x8B5A2B)
+      .setStrokeStyle(2, 0x5A3A1B);
+    this.add.rectangle(GAME_WIDTH / 2, 562 + vo, GAME_WIDTH, 10, 0x52c41a);
+
+    // 各行を短くし、それでも幅を超える場合は自動で縮小して確実に画面内に収める
+    const titleText = this.add.text(GAME_WIDTH / 2, 150 + mo, 'ひらがなで\nことばを\nつくろう！', {
+      fontSize: '52px', color: '#ff6b6b',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900',
+      align: 'center', stroke: '#ffffff', strokeThickness: 8
+    }).setOrigin(0.5);
+    const titleMaxW = GAME_WIDTH - 32;
+    if (titleText.width > titleMaxW) titleText.setScale(titleMaxW / titleText.width);
+
+    const wordBg = this.add.rectangle(GAME_WIDTH / 2, 340 + mo, 260, 90, 0xffffff);
+    wordBg.setStrokeStyle(5, 0xffd93d);
+    this.add.text(GAME_WIDTH / 2, 340 + mo, STAGES[0].word.join(''), {
+      fontSize: '54px', color: '#5c3a00',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900'
+    }).setOrigin(0.5);
+    this.add.text(GAME_WIDTH / 2, 410 + mo, '↑ この ことばを あつめよう', {
+      fontSize: '22px', color: '#333',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '700'
+    }).setOrigin(0.5);
+
+    const btnBg = this.add.rectangle(GAME_WIDTH / 2, 500 + mo, 260, 76, 0xff6b6b);
+    btnBg.setStrokeStyle(4, 0xc92a2a);
+    btnBg.setInteractive({ useHandCursor: true });
+    const btnText = this.add.text(GAME_WIDTH / 2, 500 + mo, 'はじめる', {
+      fontSize: '34px', color: '#ffffff',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900'
+    }).setOrigin(0.5);
+
+    this.tweens.add({
+      targets: [btnBg, btnText],
+      scale: 1.06, duration: 700,
+      yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+    });
+
+    btnBg.on('pointerdown', () => {
+      // ユーザー操作のうちに AudioContext を起動 (iOSの自動再生制限対策)。
+      bgm.start();
+      this.scene.start('GameScene');
+    });
+  }
+
+  drawCloud(x, y) {
+    this.add.circle(x, y, 28, 0xffffff, 0.95);
+    this.add.circle(x + 24, y - 10, 24, 0xffffff, 0.95);
+    this.add.circle(x + 48, y, 28, 0xffffff, 0.95);
+  }
+}
+
+/* ============================================================
+   ゲーム本体
+   ============================================================ */
+class GameScene extends Phaser.Scene {
+  constructor() { super('GameScene'); }
+
+  init(data) {
+    this.stageIndex = (data && typeof data.stage === 'number') ? data.stage : 0;
+    this.stage = STAGES[this.stageIndex];
+    this.word = this.stage.word;
+    this.emoji = this.stage.emoji;
+  }
+
+  create() {
+    this.collectedIndex = 0;
+    this.gameWon = false;
+    this._advanced = false;
+    this.wordDisplayTexts = [];
+
+    this.physics.world.setBounds(0, 0, WORLD_WIDTH, GAME_HEIGHT);
+    this.add.rectangle(WORLD_WIDTH / 2, GAME_HEIGHT / 2, WORLD_WIDTH, GAME_HEIGHT, 0x9bd6f5);
+
+    // 遠景の丘
+    for (let i = 0; i < 7; i++) {
+      this.add.ellipse(i * 260 + 100, 555 + VOFFSET, 340, 170, 0x8FBC8F, 0.55);
+    }
+    // 雲 (広がった空全体に散らす)
+    for (let i = 0; i < 12 + Math.round(VOFFSET / 60); i++) {
+      const x = Math.random() * WORLD_WIDTH;
+      const y = 40 + Math.random() * (130 + VOFFSET);
+      this.add.circle(x, y, 28, 0xffffff, 0.9);
+      this.add.circle(x + 24, y - 10, 24, 0xffffff, 0.9);
+      this.add.circle(x + 48, y, 28, 0xffffff, 0.9);
+    }
+
+    this.platforms = this.physics.add.staticGroup();
+    // 地面
+    for (let x = 0; x < WORLD_WIDTH; x += 80) {
+      this.makeStaticPlatform(x + 40, 580 + VOFFSET, 80, 40, 0x8B5A2B);
+    }
+    this.add.rectangle(WORLD_WIDTH / 2, 562 + VOFFSET, WORLD_WIDTH, 10, 0x52c41a);
+
+    // ============== 浮きプラットフォーム (ステージごとのコース) ==============
+    // ground top = y560. max jump = 182. なので高さ差 60-90px は楽々
+    this.stage.platforms.forEach(p => this.makeStaticPlatform(p.x, p.y + VOFFSET, p.w, 22, 0xa0673e));
+
+    // プレイヤー
+    this.player = this.add.rectangle(80, 480 + VOFFSET, 40, 56, 0xff6b6b);
+    this.player.setStrokeStyle(3, 0xc92a2a);
+    this.physics.add.existing(this.player);
+    this.player.body.setCollideWorldBounds(true);
+    this.physics.add.collider(this.player, this.platforms);
+
+    // 目 (装飾)
+    this.playerEyeL = this.add.circle(this.player.x - 8, this.player.y - 10, 4, 0xffffff);
+    this.playerEyeR = this.add.circle(this.player.x + 8, this.player.y - 10, 4, 0xffffff);
+    this.playerPupilL = this.add.circle(this.player.x - 8, this.player.y - 10, 2, 0x000000);
+    this.playerPupilR = this.add.circle(this.player.x + 8, this.player.y - 10, 2, 0x000000);
+
+    // ============== ひらがな配置 ==============
+    // 各プラットフォーム真上 60px (ジャンプで届く・楽に取れる)
+    // 配置はバラバラ。集める順番は word の順 (矢印で誘導)。
+    this.hiraganaGroup = this.physics.add.group({
+      allowGravity: false, immovable: true
+    });
+    this.stage.letters.forEach(item => this.createHiragana(item.char, item.x, item.y + VOFFSET));
+
+    this.physics.add.overlap(this.player, this.hiraganaGroup, this.collectHiragana, null, this);
+
+    // 「次に取るべき文字」の矢印インジケータ
+    this.arrow = this.add.text(0, 0, '▼', {
+      fontSize: '36px', color: '#ff6b6b',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900'
+    }).setOrigin(0.5);
+    this.updateArrow();
+
+    // カメラ
+    this.cameras.main.setBounds(0, 0, WORLD_WIDTH, GAME_HEIGHT);
+    this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
+
+    this.createWordDisplay();
+
+    // ヒント
+    const hint = this.add.text(GAME_WIDTH / 2, 200, 'じゅんばんに あつめてね', {
+      fontSize: '24px', color: '#333',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '700',
+      backgroundColor: '#ffffff', padding: { x: 18, y: 10 }
+    }).setOrigin(0.5).setScrollFactor(0);
+    this.tweens.add({
+      targets: hint, alpha: 0, delay: 2800, duration: 700,
+      onComplete: () => hint.destroy()
+    });
+
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+
+    // ゲーム開始時にお題を読み上げる
+    this.time.delayedCall(500, () => this.speak(this.word.join('')));
+  }
+
+  makeStaticPlatform(x, y, w, h, color) {
+    const rect = this.add.rectangle(x, y, w, h, color);
+    rect.setStrokeStyle(2, 0x5A3A1B);
+    this.physics.add.existing(rect, true);
+    this.platforms.add(rect);
+    return rect;
+  }
+
+  createHiragana(char, x, y) {
+    const block = this.add.rectangle(x, y, 68, 68, 0xffd93d);
+    block.setStrokeStyle(3, 0xf59f00);
+    const text = this.add.text(x, y, char, {
+      fontSize: '46px', color: '#5c3a00',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900'
+    }).setOrigin(0.5);
+
+    this.tweens.add({
+      targets: [block, text],
+      y: y - 8, duration: 1200,
+      yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+    });
+
+    this.physics.add.existing(block);
+    block.body.setAllowGravity(false);
+    block.body.setImmovable(true);
+    block.charData = char;
+    block.charText = text;
+    block.collected = false;
+    this.hiraganaGroup.add(block);
+  }
+
+  // 次に取るべき文字の上に矢印を出す
+  updateArrow() {
+    if (!this.arrow) return;
+    if (this.collectedIndex >= this.word.length) {
+      this.arrow.setVisible(false);
+      return;
+    }
+    const nextChar = this.word[this.collectedIndex];
+    let target = null;
+    this.hiraganaGroup.children.iterate(block => {
+      if (block && block.charData === nextChar && !block.collected) {
+        target = block;
+      }
+    });
+    if (!target) { this.arrow.setVisible(false); return; }
+    this.arrow.setVisible(true);
+    this.arrowTarget = target;
+    // 跳ねるアニメ
+    if (!this.arrowTween) {
+      this.arrowTween = this.tweens.add({
+        targets: this.arrow,
+        y: '+=10', duration: 400,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+      });
+    }
+  }
+
+  createWordDisplay() {
+    const panel = this.add.rectangle(GAME_WIDTH / 2, 50, IS_TOUCH ? GAME_WIDTH - 24 : 380, 84, 0xffffff, 0.95);
+    panel.setStrokeStyle(4, 0xff6b6b);
+    panel.setScrollFactor(0);
+    this.add.text(GAME_WIDTH / 2, 22, 'あつめるよ', {
+      fontSize: '14px', color: '#888',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '700'
+    }).setOrigin(0.5).setScrollFactor(0);
+
+    const startX = GAME_WIDTH / 2 - ((this.word.length - 1) * 56) / 2;
+    this.word.forEach((char, i) => {
+      const txt = this.add.text(startX + i * 56, 62, char, {
+        fontSize: '40px', color: '#dddddd',
+        fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900'
+      }).setOrigin(0.5).setScrollFactor(0);
+      this.wordDisplayTexts.push(txt);
+    });
+  }
+
+  collectHiragana(player, block) {
+    if (block.collected || this.gameWon) return;
+    if (block.charData === this.word[this.collectedIndex]) {
+      // 正解
+      block.collected = true;
+      this.burstEffect(block.x, block.y, 0xffd93d);
+      const displayTxt = this.wordDisplayTexts[this.collectedIndex];
+      displayTxt.setColor('#ff6b6b');
+      this.tweens.add({
+        targets: displayTxt, scale: 1.45,
+        duration: 220, yoyo: true, ease: 'Back.easeOut'
+      });
+      this.speak(block.charData);
+      this.tweens.add({
+        targets: [block, block.charText],
+        scale: 0, alpha: 0, duration: 300,
+        onComplete: () => { block.destroy(); block.charText.destroy(); }
+      });
+      this.collectedIndex++;
+      this.updateArrow();
+      if (this.collectedIndex >= this.word.length) {
+        this.gameWon = true;
+        this.time.delayedCall(700, () => this.showCelebration());
+      }
+    } else {
+      // 不正解 (やさしく弾く)
+      if (block.cooldown) return;
+      block.cooldown = true;
+      this.time.delayedCall(900, () => { block.cooldown = false; });
+      this.tweens.add({
+        targets: [block, block.charText],
+        x: '+=8', duration: 50, yoyo: true, repeat: 3
+      });
+      const dir = player.x < block.x ? -1 : 1;
+      player.body.setVelocityX(dir * 200);
+      player.body.setVelocityY(-200);
+      this.speak('ちがうよ');
+    }
+  }
+
+  burstEffect(x, y, color) {
+    for (let i = 0; i < 14; i++) {
+      const particle = this.add.circle(x, y, 6, color);
+      const angle = (i / 14) * Math.PI * 2;
+      this.tweens.add({
+        targets: particle,
+        x: x + Math.cos(angle) * 90,
+        y: y + Math.sin(angle) * 90,
+        alpha: 0, scale: 0, duration: 650,
+        ease: 'Cubic.easeOut',
+        onComplete: () => particle.destroy()
+      });
+    }
+  }
+
+  showCelebration() {
+    // クリア音 (ファンファーレのみ)
+    bgm.playFanfare();
+
+    // カメラのスクロールを0に戻す。
+    // scrollFactor(0)の固定UIは、カメラがスクロールしているとタップ判定の位置がズレて
+    // 押せなくなるため(背景はオーバーレイで覆われ見た目には影響しない)。
+    this.cameras.main.stopFollow();
+    this.cameras.main.setScroll(0, 0);
+
+    const overlay = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.55);
+    overlay.setScrollFactor(0);
+    const panelW = Math.min(GAME_WIDTH - 24, 520);  // 狭い画面でも収まる幅
+    const panel = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, panelW, 460, 0xffffff);
+    panel.setStrokeStyle(6, 0xff6b6b);
+    panel.setScrollFactor(0).setScale(0);
+    this.tweens.add({
+      targets: panel, scale: 1, duration: 450, ease: 'Back.easeOut'
+    });
+    const cy = GAME_HEIGHT / 2;   // パネル中心 (画面サイズに追従)
+    const word = this.add.text(GAME_WIDTH / 2, cy - 120, this.word.join(''), {
+      fontSize: '78px', color: '#ff6b6b',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900'
+    }).setOrigin(0.5).setScrollFactor(0).setAlpha(0);
+    const emoji = this.add.text(GAME_WIDTH / 2, cy + 20, this.emoji, { fontSize: '140px' })
+      .setOrigin(0.5).setScrollFactor(0).setAlpha(0);
+    // 次のステージがあれば「つぎへ」、最後なら「もういちど」(最初に戻る)
+    const hasNext = this.stageIndex + 1 < STAGES.length;
+    // ボタンは見た目の目印。入力は画面全体(overlay)で受けるので setInteractive はしない。
+    const btnBg = this.add.rectangle(GAME_WIDTH / 2, cy + 170, 240, 64, 0xff6b6b);
+    btnBg.setStrokeStyle(3, 0xc92a2a);
+    btnBg.setScrollFactor(0).setAlpha(0);
+    const btnText = this.add.text(GAME_WIDTH / 2, cy + 170, hasNext ? 'つぎへ' : 'もういちど', {
+      fontSize: '30px', color: '#ffffff',
+      fontFamily: '"Zen Maru Gothic", sans-serif', fontStyle: '900'
+    }).setOrigin(0.5).setScrollFactor(0).setAlpha(0);
+    this.tweens.add({
+      targets: [word, emoji, btnBg, btnText],
+      alpha: 1, duration: 400, delay: 300
+    });
+    this.time.delayedCall(1200, () => this.speak(this.word.join('')));
+    // 次へ進む処理。ボタンを含め「画面のどこをタップしてもOK」(固定UIのタップ判定ズレを完全に回避)。
+    const advance = () => {
+      if (this._advanced) return;
+      this._advanced = true;
+      if (hasNext) this.scene.start('GameScene', { stage: this.stageIndex + 1 });
+      else this.scene.start('TitleScene');
+    };
+    // 演出が見えてから(誤タップ防止)、画面全体をタップ受付にする
+    this.time.delayedCall(600, () => {
+      overlay.setInteractive({ useHandCursor: true });
+      overlay.on('pointerdown', advance);
+    });
+    // 紙吹雪
+    for (let i = 0; i < 50; i++) {
+      this.time.delayedCall(i * 35, () => {
+        const colors = [0xff6b6b, 0xffd93d, 0x52c41a, 0x4dabf7, 0xda77f2];
+        const c = colors[Math.floor(Math.random() * colors.length)];
+        const conf = this.add.rectangle(
+          60 + Math.random() * (GAME_WIDTH - 120), -20,
+          8 + Math.random() * 10, 8 + Math.random() * 10, c
+        );
+        conf.setScrollFactor(0).setAngle(Math.random() * 360);
+        this.tweens.add({
+          targets: conf, y: GAME_HEIGHT + 20,
+          angle: '+=720', duration: 2000 + Math.random() * 1500,
+          ease: 'Cubic.easeIn', onComplete: () => conf.destroy()
+        });
+      });
+    }
+  }
+
+  // 埋め込み音声(Kyoko)をBGMと同じWeb Audioで再生する。iOSでも確実に鳴る。
+  speak(text) {
+    bgm.playVoice(text);
+  }
+
+  update() {
+    if (!this.player || !this.player.body) return;
+
+    // 目をプレイヤーに追従
+    if (this.playerEyeL) {
+      this.playerEyeL.x = this.player.x - 8; this.playerEyeL.y = this.player.y - 10;
+      this.playerEyeR.x = this.player.x + 8; this.playerEyeR.y = this.player.y - 10;
+      this.playerPupilL.x = this.player.x - 8; this.playerPupilL.y = this.player.y - 10;
+      this.playerPupilR.x = this.player.x + 8; this.playerPupilR.y = this.player.y - 10;
+    }
+
+    // 矢印を次のターゲット文字の上に追従
+    if (this.arrow && this.arrow.visible && this.arrowTarget && this.arrowTarget.active) {
+      this.arrow.x = this.arrowTarget.x;
+      // ふわふわアニメで上下するためベース位置だけ更新
+      const baseY = this.arrowTarget.y - 60;
+      // tweenが y を ±10 で動かしているので、tween対象のbase yをここで更新する必要あり
+      // 簡易には絶対位置で再設定 (tweenとの兼ね合いで微振動するが許容)
+      if (!this._lastArrowY || Math.abs(this._lastArrowY - baseY) > 2) {
+        this.arrow.y = baseY;
+        this._lastArrowY = baseY;
+      }
+    }
+
+    if (this.gameWon) {
+      this.player.body.setVelocityX(0);
+      return;
+    }
+
+    const onGround = this.player.body.touching.down || this.player.body.blocked.down;
+    const leftPressed = this.cursors.left.isDown || mobileInput.left;
+    const rightPressed = this.cursors.right.isDown || mobileInput.right;
+    const jumpPressed = this.cursors.up.isDown || this.spaceKey.isDown || mobileInput.jump;
+
+    if (leftPressed) this.player.body.setVelocityX(-MOVE_SPEED);
+    else if (rightPressed) this.player.body.setVelocityX(MOVE_SPEED);
+    else this.player.body.setVelocityX(0);
+
+    if (jumpPressed && onGround) this.player.body.setVelocityY(JUMP_VELOCITY);
+  }
+}
+
+/* ============================================================
+   ゲーム起動
+   ============================================================ */
+const config = {
+  type: Phaser.AUTO,
+  parent: 'game-container',
+  width: GAME_WIDTH,
+  height: GAME_HEIGHT,
+  backgroundColor: '#9bd6f5',
+  physics: {
+    default: 'arcade',
+    arcade: { gravity: { y: GRAVITY }, debug: false }
+  },
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_HORIZONTALLY
+  },
+  scene: [TitleScene, GameScene]
+};
+
+function setupMobileControls() {
+  const bind = (key, value) => (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    mobileInput[key] = value;
+  };
+  ['left', 'right', 'jump'].forEach(key => {
+    const btn = document.getElementById('btn-' + key);
+    if (!btn) return;
+    btn.addEventListener('touchstart', bind(key, true), { passive: false });
+    btn.addEventListener('touchend', bind(key, false));
+    btn.addEventListener('touchcancel', bind(key, false));
+    btn.addEventListener('mousedown', bind(key, true));
+    btn.addEventListener('mouseup', bind(key, false));
+    btn.addEventListener('mouseleave', bind(key, false));
+  });
+}
+setupMobileControls();
+
+// iOS: ピンチ/ダブルタップによる画面拡大を防止 (user-scalable=no が無視されるため)
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('gesturechange', e => e.preventDefault());
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 350) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+
+// ミュートボタン
+const muteBtn = document.getElementById('btn-mute');
+muteBtn.addEventListener('click', () => {
+  const muted = bgm.toggleMute();
+  muteBtn.textContent = muted ? '🔇' : '🔊';
+});
+
+// 「ホーム画面に追加」案内: ブラウザ(非スタンドアロン)のタッチ端末でのみ表示。
+// ホーム画面から起動するとURLバーが消えるため、誤タッチ対策の案内を出す。
+(function () {
+  const banner = document.getElementById('a2hs-banner');
+  if (!banner) return;
+  const isStandalone = window.navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+  const dismissed = (function () { try { return localStorage.getItem('a2hsDismissed') === '1'; } catch (e) { return false; } })();
+  if (!isStandalone && IS_TOUCH && !dismissed) {
+    banner.classList.add('show');
+  }
+  document.getElementById('a2hs-close').addEventListener('click', () => {
+    banner.classList.remove('show');
+    try { localStorage.setItem('a2hsDismissed', '1'); } catch (e) {}
+  });
+})();
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => new Phaser.Game(config));
+} else {
+  new Phaser.Game(config);
+}
+</script>
+</body>
+</html>
