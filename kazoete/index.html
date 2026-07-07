@@ -175,6 +175,11 @@
   @media (prefers-reduced-motion: reduce){
     .critter,.cloud,.bigmark,.flash .word{ animation:none !important; }
   }
+  .toportal{ display:inline-flex; align-items:center; gap:6px; margin-top:20px;
+    font-family:var(--maru); font-weight:900; font-size:14px; color:var(--ink-soft);
+    text-decoration:none; background:#fff; border-radius:100px; padding:10px 20px;
+    box-shadow:0 4px 0 rgba(0,0,0,.08); }
+  .toportal:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.08); }
 </style>
 </head>
 <body>
@@ -189,6 +194,7 @@
   <div class="toggle-row">
     <button id="soundToggle" aria-pressed="true">🔊 おと あり</button>
   </div>
+  <a class="toportal" href="../">🚪 ほかの あそび</a>
 </div>
 
 <!-- ================= ごほうび がめん ================= -->

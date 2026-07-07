@@ -149,6 +149,24 @@
     transition: transform 0.1s;
   }
   #btn-mute:active { transform: scale(0.92); }
+  #btn-portal {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    left: calc(14px + env(safe-area-inset-left));
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.92);
+    font-size: 20px;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s;
+  }
+  #btn-portal:active { transform: scale(0.92); }
 
   /* 「ホーム画面に追加」案内バナー (ブラウザ起動時のみJSで表示) */
   #a2hs-banner {
@@ -189,6 +207,7 @@
 <body>
 <h1>🌟 ひらがなアドベンチャー 🌟</h1>
 <button id="btn-mute" aria-label="ミュート">🔊</button>
+<a id="btn-portal" href="../" aria-label="ほかのあそび">🚪</a>
 <div id="a2hs-banner" role="note">
   <span class="a2hs-text">📲 「ホームがめんに ついか」すると ぜんがめんで あそべるよ（したの URLバーが きえます）</span>
   <button class="a2hs-close" id="a2hs-close" aria-label="とじる">×</button>
